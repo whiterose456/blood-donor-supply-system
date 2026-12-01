@@ -54,12 +54,26 @@ The system uses **11 interconnected tables** (exceeds the 10-table minimum):
 | Version Control | GitHub (Public) |
 
 ---
+blood-donor-supply-system/
+├── backend/
+│ ├── index.js
+│ ├── db.js
+│ └── .env.example
+├── database/
+│ ├── schema.sql
+│ └── seed.sql
+├── frontend/
+│ └── index.html
+├── assets/
+├── README.md
+└── PLAN.md
 
-## 🌐 Live Links
-- **Live Website:** [Coming soon — Vercel URL]
-- **Live API:** [Coming soon — Railway URL]
-- **Figma UI:** [Coming soon — Figma link]
+
 
 ---
 
-## 📂 Project Structure
+## 🚀 How to Run Locally
+1. Clone repo:
+   ```bash
+   git clone https://github.com/whiterose456/blood-donor-supply-system.git
+   cd blood-donor-supply-system

@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HemoStock — Medical Blood Supply Dashboard</title>
+  <style>
+    :root {
+      --burgundy-950: #3b0712;
+      --burgundy-900: #580b1c;
+      --burgundy-800: #7f1d1d;
+      --primary: #dc2626;
+      --primary-dark: #b91c1c;
+      --primary-soft: #fef2f2;
+      --primary-ring: rgba(220, 38, 38, 0.18);
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --muted: #64748b;
+      --border: #e5e7eb;
+      --success: #16a34a;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 40px -10px rgba(15, 23, 42, 0.18);
+      --sidebar-width: 250px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* Fixed Dark Red / Burgundy Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      background: linear-gradient(180deg, var(--burgundy-900) 0%, var(--burgundy-950) 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      z-index: 40;
+      box-shadow: 4px 0 20px rgba(15, 23, 42, 0.12);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 10px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 20px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.65);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      list-style: none;
+    }
+
+    .nav-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 0.92rem;
+      font-weight: 500;
+      padding: 11px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+    }
+
+    .nav-item:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      transform: translateX(2px);
+    }
+
+    .nav-item.active {
+      background-color: rgba(239, 68, 68, 0.25);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: inset 3px 0 0 #f87171;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px 12px 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    /* Main Content Area */
+    .main {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      min-width: 0;
+      padding: 28px 32px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-left h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .topbar-left p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 260px;
+      padding: 10px 14px 10px 36px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background-color: var(--surface);
+      font-size: 0.88rem;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-ring);
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s ease, background-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-refresh {
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-refresh:hover:not(:disabled) {
+      background-color: #f9fafb;
+    }
+
+    .btn-floating-new {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #ffffff;
+      padding: 10px 18px;
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.28);
+    }
+
+    .btn-floating-new:hover:not(:disabled) {
+      box-shadow: 0 12px 24px rgba(220, 38, 38, 0.36);
+    }
+
+    .btn-secondary {
+      background-color: #f1f5f9;
+      color: var(--text);
+      padding: 9px 15px;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: #e2e8f0;
+    }
+
+    .btn-update {
+      background-color: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+    }
+
+    .btn-update:hover:not(:disabled) {
+      background-color: #dbeafe;
+    }
+
+    .btn-delete {
+      background-color: #fff1f2;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+    }
+
+    .btn-delete:hover:not(:disabled) {
+      background-color: #ffe4e6;
+    }
+
+    /* Sections & Card Grids */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .count-pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      background-color: #e2e8f0;
+      color: var(--text-secondary);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: #d1d5db;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Circular Blood Type Badge */
+    .blood-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+    }
+
+    .blood-o { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .blood-a { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+    .blood-b { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+    .blood-ab { background: linear-gradient(135deg, #14b8a6, #0f766e); }
+    .blood-default { background: linear-gradient(135deg, #64748b, #334155); }
+
+    .card-title-group {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hospital-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .badge-red { background-color: #fee2e2; color: #b91c1c; }
+    .badge-yellow { background-color: #fef3c7; color: #b45309; }
+    .badge-green { background-color: #dcfce7; color: #15803d; }
+    .badge-neutral { background-color: #e2e8f0; color: #475569; }
+
+    .card-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .stat-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Inventory Card Editor */
+    .qty-editor {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .qty-input {
+      width: 82px;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      background-color: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .qty-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-ring);
+    }
+
+    .inline-saved {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--success);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      margin-right: auto;
+    }
+
+    .inline-saved.visible {
+      opacity: 1;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background-color: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 32px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .empty-state.error {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background-color: #fef2f2;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.18s ease forwards;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background-color: #ffffff;
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      border-top: 4px solid var(--primary);
+      overflow: hidden;
+      animation: scaleIn 0.18s ease forwards;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      font-size: 1.4rem;
+      line-height: 1;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .modal-close:hover {
+      background-color: #f1f5f9;
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .form-group {
+      display: grid;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background-color: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-ring);
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background-color: #f8fafc;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Toasts */
+    .toast-container {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      min-width: 240px;
+      max-width: 350px;
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      border-left: 4px solid var(--success);
+      animation: slideIn 0.22s ease forwards;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.toast-error {
+      border-left-color: var(--primary);
+    }
+
+    .toast.hiding {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 860px) {
+      body {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        position: static;
+        width: 100%;
+        padding: 16px;
+      }
+
+      .brand {
+        padding-bottom: 14px;
+        margin-bottom: 12px;
+      }
+
+      .nav-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+
+      .nav-item {
+        width: auto;
+        padding: 8px 12px;
+      }
+
+      .sidebar-footer {
+        display: none;
+      }
+
+      .main {
+        margin-left: 0;
+        padding: 20px 16px 48px;
+      }
+
+      .search-input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">H+</div>
+      <div class="brand-text">
+        <span class="brand-name">HemoStock</span>
+        <span class="brand-sub">Blood Supply SaaS</span>
+      </div>
+    </div>
+
+    <ul class="nav-list">
+      <li><button class="nav-item active" type="button" data-nav="dashboard">Dashboard</button></li>
+      <li><button class="nav-item" type="button" data-nav="donors">Donors</button></li>
+      <li><button class="nav-item" type="button" data-nav="inventory">Blood Bags</button></li>
+      <li><button class="nav-item" type="button" data-nav="requests">Hospital Requests</button></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      Blood Donor Supply System &bull; Live PostgreSQL Sync
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="pageHeading">Hospital Requests</h1>
+        <p>Monitor urgent blood requests and hospital inventory levels in real time</p>
+      </div>
+      <div class="topbar-actions">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">&#128269;</span>
+          <input
+            id="searchInput"
+            class="search-input"
+            type="search"
+            placeholder="Search hospital, blood type, urgency..."
+            aria-label="Search requests and inventory"
+          />
+        </div>
+        <button id="refreshBtn" class="btn btn-refresh" type="button">Refresh</button>
+        <button id="openModalBtn" class="btn btn-floating-new" type="button">+ New Request</button>
+      </div>
+    </header>
+
+    <section id="requestsSection">
+      <div class="section-header">
+        <h2 class="section-title">
+          Donation Requests
+          <span id="requestsCount" class="count-pill">0</span>
+        </h2>
+      </div>
+      <div id="requestsGrid" class="cards-grid">
+        <div class="empty-state">Loading donation requests...</div>
+      </div>
+    </section>
+
+    <section id="inventorySection">
+      <div class="section-header">
+        <h2 class="section-title">
+          Blood Inventory
+          <span id="inventoryCount" class="count-pill">0</span>
+        </h2>
+      </div>
+      <div id="inventoryGrid" class="cards-grid">
+        <div class="empty-state">Loading blood inventory...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- New Request Modal -->
+  <div id="requestModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">New Donation Request</h3>
+        <button id="closeModalBtn" class="modal-close" type="button" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="requestForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="hospitalIdInput">Hospital ID</label>
+            <input id="hospitalIdInput" name="hospitalId" type="number" min="1" placeholder="e.g. 1" required />
+          </div>
+          <div class="form-group">
+            <label for="bloodTypeInput">Blood Type</label>
+            <select id="bloodTypeInput" name="blood_type" required>
+              <option value="">Select blood type</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="qtyNeededInput">Qty Needed</label>
+            <input id="qtyNeededInput" name="qty_needed" type="number" min="1" placeholder="e.g. 3" required />
+          </div>
+          <div class="form-group">
+            <label for="urgencyInput">Urgency</label>
+            <select id="urgencyInput" name="urgency" required>
+              <option value="Critical">Critical</option>
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="cancelModalBtn" class="btn btn-secondary" type="button">Cancel</button>
+          <button id="submitRequestBtn" class="btn btn-floating-new" type="submit">Submit Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    const API_BASE = "http://localhost:5000/api";
+
+    const refreshBtn = document.getElementById("refreshBtn");
+    const searchInput = document.getElementById("searchInput");
+    const requestsGrid = document.getElementById("requestsGrid");
+    const inventoryGrid = document.getElementById("inventoryGrid");
+    const requestsCount = document.getElementById("requestsCount");
+    const inventoryCount = document.getElementById("inventoryCount");
+    const requestsSection = document.getElementById("requestsSection");
+    const inventorySection = document.getElementById("inventorySection");
+
+    const requestModal = document.getElementById("requestModal");
+    const openModalBtn = document.getElementById("openModalBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const cancelModalBtn = document.getElementById("cancelModalBtn");
+    const requestForm = document.getElementById("requestForm");
+    const submitRequestBtn = document.getElementById("submitRequestBtn");
+    const toastContainer = document.getElementById("toastContainer");
+
+    let allRequests = [];
+    let allInventory = [];
+
+    function showToast(message, isError = false) {
+      const toast = document.createElement("div");
+      toast.className = isError ? "toast toast-error" : "toast";
+      toast.textContent = message;
+      toastContainer.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add("hiding");
+        setTimeout(() => toast.remove(), 220);
+      }, 3000);
+    }
+
+    function setGridState(grid, message, isError = false) {
+      grid.innerHTML = "";
+      const box = document.createElement("div");
+      box.className = isError ? "empty-state error" : "empty-state";
+      box.textContent = message;
+      grid.appendChild(box);
+    }
+
+    function getBloodCircleClass(bloodType) {
+      const bt = String(bloodType || "").trim().toUpperCase();
+      if (bt.startsWith("AB")) return "blood-circle blood-ab";
+      if (bt.startsWith("O")) return "blood-circle blood-o";
+      if (bt.startsWith("A")) return "blood-circle blood-a";
+      if (bt.startsWith("B")) return "blood-circle blood-b";
+      return "blood-circle blood-default";
+    }
+
+    function getUrgencyBadgeClass(urgency) {
+      const level = String(urgency || "").trim().toLowerCase();
+      if (level === "high" || level === "critical") return "badge badge-red";
+      if (level === "medium") return "badge badge-yellow";
+      if (level === "low") return "badge badge-green";
+      return "badge badge-neutral";
+    }
+
+    function matchesSearch(item, query) {
+      if (!query) return true;
+      const haystack = `${item.name ?? ""} ${item.blood_type ?? ""} ${item.urgency ?? ""}`.toLowerCase();
+      return haystack.includes(query);
+    }
+
+    async function updateInventoryQuantity(id, inputEl, saveBtn, savedLabel) {
+      if (id == null) {
+        showToast("Missing inventory ID from API response.", true);
+        return;
+      }
+
+      const quantity = Number(inputEl.value);
+      if (inputEl.value === "" || Number.isNaN(quantity) || quantity < 0) {
+        showToast("Please enter a valid non-negative quantity.", true);
+        return;
+      }
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Updating...";
+
+      try {
+        const response = await fetch(`${API_BASE}/inventory/${encodeURIComponent(id)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ quantity }),
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const target = allInventory.find((row) => row.id === id);
+        if (target) target.quantity = quantity;
+
+        savedLabel.classList.add("visible");
+        setTimeout(() => savedLabel.classList.remove("visible"), 2000);
+        showToast("Inventory quantity updated!");
+      } catch (err) {
+        showToast(`Failed to update inventory (${err.message}).`, true);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Update";
+      }
+    }
+
+    function renderInventoryCards(items) {
+      const query = searchInput.value.trim().toLowerCase();
+      const filtered = items.filter((item) => matchesSearch(item, query));
+      inventoryCount.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        setGridState(
+          inventoryGrid,
+          query ? "No inventory cards match your search." : "No inventory records found."
+        );
+        return;
+      }
+
+      inventoryGrid.innerHTML = "";
+      filtered.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const top = document.createElement("div");
+        top.className = "card-top";
+
+        const circle = document.createElement("div");
+        circle.className = getBloodCircleClass(item.blood_type);
+        circle.textContent = item.blood_type ?? "?";
+
+        const titleGroup = document.createElement("div");
+        titleGroup.className = "card-title-group";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "hospital-name";
+        nameEl.textContent = item.name ?? "Unknown Hospital";
+
+        const meta = document.createElement("div");
+        meta.className = "card-meta";
+        const stockTag = document.createElement("span");
+        stockTag.className = Number(item.quantity) <= 5 ? "badge badge-yellow" : "badge badge-green";
+        stockTag.textContent = Number(item.quantity) <= 5 ? "Low Stock" : "In Stock";
+        meta.appendChild(stockTag);
+
+        titleGroup.appendChild(nameEl);
+        titleGroup.appendChild(meta);
+        top.appendChild(circle);
+        top.appendChild(titleGroup);
+
+        const stats = document.createElement("div");
+        stats.className = "card-stats";
+        const label = document.createElement("span");
+        label.className = "stat-label";
+        label.textContent = "Available Units";
+        const value = document.createElement("span");
+        value.className = "stat-value";
+        value.textContent = `${item.quantity ?? 0} bags`;
+        stats.appendChild(label);
+        stats.appendChild(value);
+
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+
+        const editor = document.createElement("div");
+        editor.className = "qty-editor";
+
+        const input = document.createElement("input");
+        input.type = "number";
+        input.min = "0";
+        input.className = "qty-input";
+        input.value = item.quantity ?? 0;
+        input.setAttribute("aria-label", `Quantity for ${item.name} ${item.blood_type}`);
+
+        const savedLabel = document.createElement("span");
+        savedLabel.className = "inline-saved";
+        savedLabel.textContent = "Updated!";
+
+        const updateBtn = document.createElement("button");
+        updateBtn.type = "button";
+        updateBtn.className = "btn btn-update";
+        updateBtn.textContent = "Update";
+        updateBtn.addEventListener("click", async () => {
+          await updateInventoryQuantity(item.id, input, updateBtn, savedLabel);
+          value.textContent = `${Number(input.value) || 0} bags`;
+          stockTag.className = Number(input.value) <= 5 ? "badge badge-yellow" : "badge badge-green";
+          stockTag.textContent = Number(input.value) <= 5 ? "Low Stock" : "In Stock";
+        });
+
+        editor.appendChild(input);
+        editor.appendChild(savedLabel);
+        editor.appendChild(updateBtn);
+        actions.appendChild(editor);
+
+        card.appendChild(top);
+        card.appendChild(stats);
+        card.appendChild(actions);
+        inventoryGrid.appendChild(card);
+      });
+    }
+
+    async function deleteRequest(id, cardEl, deleteBtn) {
+      if (id == null) {
+        showToast("Missing request ID from API response.", true);
+        return;
+      }
+
+      deleteBtn.disabled = true;
+      deleteBtn.textContent = "Deleting...";
+
+      try {
+        const response = await fetch(`${API_BASE}/requests/${encodeURIComponent(id)}`, {
+          method: "DELETE",
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        allRequests = allRequests.filter((item) => item.id !== id);
+        cardEl.remove();
+        requestsCount.textContent = requestsGrid.querySelectorAll(".card").length;
+
+        if (requestsGrid.querySelectorAll(".card").length === 0) {
+          setGridState(requestsGrid, "No donation requests found.");
+        }
+        showToast("Donation request deleted!");
+      } catch (err) {
+        deleteBtn.disabled = false;
+        deleteBtn.textContent = "Delete";
+        showToast(`Failed to delete request (${err.message}).`, true);
+      }
+    }
+
+    function renderRequestCards(items) {
+      const query = searchInput.value.trim().toLowerCase();
+      const filtered = items.filter((item) => matchesSearch(item, query));
+      requestsCount.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        setGridState(
+          requestsGrid,
+          query ? "No donation requests match your search." : "No donation requests found."
+        );
+        return;
+      }
+
+      requestsGrid.innerHTML = "";
+      filtered.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const top = document.createElement("div");
+        top.className = "card-top";
+
+        const circle = document.createElement("div");
+        circle.className = getBloodCircleClass(item.blood_type);
+        circle.textContent = item.blood_type ?? "?";
+
+        const titleGroup = document.createElement("div");
+        titleGroup.className = "card-title-group";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "hospital-name";
+        nameEl.textContent = item.name ?? "Unknown Hospital";
+
+        const meta = document.createElement("div");
+        meta.className = "card-meta";
+        const urgencyBadge = document.createElement("span");
+        urgencyBadge.className = getUrgencyBadgeClass(item.urgency);
+        urgencyBadge.textContent = item.urgency ?? "Normal";
+        meta.appendChild(urgencyBadge);
+
+        titleGroup.appendChild(nameEl);
+        titleGroup.appendChild(meta);
+        top.appendChild(circle);
+        top.appendChild(titleGroup);
+
+        const stats = document.createElement("div");
+        stats.className = "card-stats";
+        const label = document.createElement("span");
+        label.className = "stat-label";
+        label.textContent = "Qty Needed";
+        const value = document.createElement("span");
+        value.className = "stat-value";
+        value.textContent = `${item.qty_needed ?? 0} units`;
+        stats.appendChild(label);
+        stats.appendChild(value);
+
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+
+        const updateBtn = document.createElement("button");
+        updateBtn.type = "button";
+        updateBtn.className = "btn btn-update";
+        updateBtn.textContent = "Update";
+        updateBtn.addEventListener("click", () => {
+          openModal(item);
+        });
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "btn btn-delete";
+        deleteBtn.textContent = "Delete";
+        deleteBtn.addEventListener("click", () => deleteRequest(item.id, card, deleteBtn));
+
+        actions.appendChild(updateBtn);
+        actions.appendChild(deleteBtn);
+
+        card.appendChild(top);
+        card.appendChild(stats);
+        card.appendChild(actions);
+        requestsGrid.appendChild(card);
+      });
+    }
+
+    async function loadInventory() {
+      try {
+        const response = await fetch(`${API_BASE}/inventory`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        allInventory = await response.json();
+        renderInventoryCards(allInventory);
+      } catch (err) {
+        setGridState(inventoryGrid, `Failed to load inventory (${err.message}).`, true);
+      }
+    }
+
+    async function loadRequests() {
+      try {
+        const response = await fetch(`${API_BASE}/requests`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        allRequests = await response.json();
+        renderRequestCards(allRequests);
+      } catch (err) {
+        setGridState(requestsGrid, `Failed to load requests (${err.message}).`, true);
+      }
+    }
+
+    async function loadDashboard() {
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = "Refreshing...";
+      setGridState(requestsGrid, "Loading donation requests...");
+      setGridState(inventoryGrid, "Loading blood inventory...");
+
+      await Promise.all([loadRequests(), loadInventory()]);
+
+      refreshBtn.disabled = false;
+      refreshBtn.textContent = "Refresh";
+    }
+
+    function openModal(prefill = null) {
+      requestForm.reset();
+      if (prefill) {
+        document.getElementById("bloodTypeInput").value = prefill.blood_type || "";
+        document.getElementById("qtyNeededInput").value = prefill.qty_needed || "";
+        const urgencySelect = document.getElementById("urgencyInput");
+        const matchedOption = Array.from(urgencySelect.options).find(
+          (opt) => opt.value.toLowerCase() === String(prefill.urgency || "").toLowerCase()
+        );
+        if (matchedOption) urgencySelect.value = matchedOption.value;
+      }
+      requestModal.classList.add("open");
+      document.getElementById("hospitalIdInput").focus();
+    }
+
+    function closeModal() {
+      requestModal.classList.remove("open");
+    }
+
+    openModalBtn.addEventListener("click", () => openModal());
+    closeModalBtn.addEventListener("click", closeModal);
+    cancelModalBtn.addEventListener("click", closeModal);
+
+    requestModal.addEventListener("click", (e) => {
+      if (e.target === requestModal) closeModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && requestModal.classList.contains("open")) {
+        closeModal();
+      }
+    });
+
+    requestForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const formData = new FormData(requestForm);
+      const payload = {
+        hospitalId: Number(formData.get("hospitalId")),
+        blood_type: formData.get("blood_type"),
+        qty_needed: Number(formData.get("qty_needed")),
+        urgency: formData.get("urgency"),
+      };
+
+      submitRequestBtn.disabled = true;
+      submitRequestBtn.textContent = "Submitting...";
+
+      try {
+        const response = await fetch(`${API_BASE}/requests`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        closeModal();
+        await loadRequests();
+        showToast("Donation request added!");
+      } catch (err) {
+        showToast(`Failed to add request (${err.message}).`, true);
+      } finally {
+        submitRequestBtn.disabled = false;
+        submitRequestBtn.textContent = "Submit Request";
+      }
+    });
+
+    searchInput.addEventListener("input", () => {
+      renderRequestCards(allRequests);
+      renderInventoryCards(allInventory);
+    });
+
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach((el) => el.classList.remove("active"));
+        btn.classList.add("active");
+
+        const target = btn.dataset.nav;
+        if (target === "requests") {
+          requestsSection.scrollIntoView({ behavior: "smooth" });
+        } else if (target === "inventory") {
+          inventorySection.scrollIntoView({ behavior: "smooth" });
+        } else if (target === "donors") {
+          showToast("Donors directory view coming soon.");
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+    });
+
+    refreshBtn.addEventListener("click", loadDashboard);
+    document.addEventListener("DOMContentLoaded", loadDashboard);
+  </script>
+</body>
+</html>
