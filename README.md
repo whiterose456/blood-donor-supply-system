@@ -1,5 +1,3 @@
-# blood-donor-supply-system
-
 # 🩸 Blood Donor Supply System
 
 > Final Project — Database Lecture & Lab
@@ -7,12 +5,13 @@
 
 ---
 
-## 👨‍💻 Author
-- **Name:** [YOUR NAME]
-- **NIM:** [YOUR NIM]
-- **Class:** [YOUR CLASS]
-- **Course:** [DATABASE LECTURE / LAB]
-- **Lecturer:** [LECTURER NAME]
+## 👥 Group Members
+- **Gregorian Artoritho Tomas** (2602199203)
+- **Pujolaras Anto** (2902564390)
+- **Tristan Satria Hafiyyan** (2902668763)
+
+- **Class:** la20
+- **Course** database technology lab final project
 
 ---
 
