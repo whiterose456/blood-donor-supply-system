@@ -1,6 +1,6 @@
 # 🩸 Blood Donor Supply System
 
-> Final Project — Database Lecture & Lab  
+> Final Project — Database technology Lab  
 > PostgreSQL-backed platform for blood inventory management, urgent donation requests, donor records, and hospital supply coordination.
 
 **Live Demo:** [Blood Donor Supply System — Malang Regional Dashboard](https://blooddonordemo.space-z.ai/)
